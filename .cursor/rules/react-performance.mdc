@@ -1,0 +1,44 @@
+---
+description: Keep the React app smooth — avoid unnecessary re-renders and duplicate work
+alwaysApply: true
+---
+
+# React Performance
+
+Keep the app smooth. Prefer simple fixes over premature optimization.
+
+## Avoid duplicate work
+- Do not fetch the same data in multiple hooks on one page — fetch once, derive the rest.
+- Do not call the same API from both a parent and child when one hook can serve both.
+- Refetch only after create/update/delete — not on every render.
+
+## Avoid unnecessary re-renders
+- Wrap handlers passed to child components in `useCallback` inside hooks when they are dependencies.
+- Memoize expensive derived data with `useMemo` (e.g. table columns, filtered lists).
+- Do not create new object/array literals in JSX props on every render when children re-render because of it.
+- Do not use `useEffect` to sync state that can be derived during render.
+
+```tsx
+// ❌ BAD — two hooks, two fetches on dashboard
+const { count } = usePartyCount()
+const { parties } = useParties()
+
+// ✅ GOOD — one fetch, derive count
+const { parties, isLoading } = useParties()
+const count = parties.length
+```
+
+## Components
+- Do not add `memo()` everywhere — only when a component re-renders often with stable props.
+- Keep state as local as possible — do not lift state unless shared.
+- Do not store derived values in state (e.g. `count` from `parties.length`).
+
+## Lists and tables
+- Stable `key` on list items — use entity `id`, not array index.
+- Define table columns in `useMemo` when column config includes render functions.
+- Paginate large lists — do not render hundreds of rows at once.
+
+## When adding features
+- Lazy-load routes with `React.lazy` when the app has many modules.
+- Debounce search/filter inputs when they trigger API calls.
+- Do not introduce global state libraries until clearly needed.

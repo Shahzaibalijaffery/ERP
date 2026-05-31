@@ -1,0 +1,10 @@
+[data-theme='dark'] {
+  --theme-primary: #3b82f6;
+  --theme-primary-foreground: #ffffff;
+  --theme-surface: #0f172a;
+  --theme-panel: #1e293b;
+  --theme-foreground: #f8fafc;
+  --theme-muted: #94a3b8;
+  --theme-border: #334155;
+  --theme-accent: #334155;
+}

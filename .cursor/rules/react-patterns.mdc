@@ -1,0 +1,81 @@
+---
+description: React component and hook patterns for the ERP
+alwaysApply: true
+---
+
+# React Patterns
+
+Stack: **Vite + React + TypeScript + Tailwind CSS + React Router**.
+
+## Components
+- Functional components only. No class components.
+- One component per file; filename matches component name (`Button.tsx` → `export function Button`).
+- Props typed with an interface (`ButtonProps`) — colocated above the component.
+- Presentational UI in `components/ui/`; feature logic in `features/<name>/`.
+
+## Reuse shared UI — always
+- Check `components/ui/` before building any UI. Use `<Button>`, `<Input>`, `<Table>`, `<PageLayout>`, etc.
+- Never duplicate markup that a shared component already covers — extend via props (`variant`, `size`, `className`).
+- New shared component only when the pattern is used or will be used in 2+ places.
+
+```tsx
+// ❌ BAD — inline styled button in a feature file
+<button className="bg-primary px-4 py-2 rounded-md text-white">Save</button>
+
+// ✅ GOOD — reuse shared component
+<Button variant="primary" onClick={handleSave}>Save</Button>
+```
+
+## Keep logic simple
+- Straight-line code: fetch → validate → save → show result. No unnecessary indirection.
+- Max 2–3 levels of nesting in functions. Extract to a named helper only when it improves clarity.
+- No nested ternaries in JSX — use early returns or a simple `if`.
+- Business rules in hooks or plain functions — not buried inside JSX.
+
+```tsx
+// ❌ BAD — logic and styling mixed in JSX
+{invoices.filter(i => i.status === 'paid').length > 0 ? (
+  <div className="flex items-center gap-2 p-4 bg-green-50 rounded-lg">...</div>
+) : null}
+
+// ✅ GOOD — logic in hook, styling in shared component
+const paidCount = usePaidInvoiceCount(invoices);
+{paidCount > 0 && <Alert variant="success">{paidCount} paid</Alert>}
+```
+
+## Logic vs presentation
+```tsx
+// ❌ BAD — fetch, styling, and markup in one feature component
+export function InvoiceList() {
+  const [data, setData] = useState([]);
+  useEffect(() => { fetch('/api/invoices').then(...) }, []);
+  return <div className="grid gap-4 p-6 bg-surface">...</div>;
+}
+
+// ✅ GOOD — hook for logic, shared UI for presentation
+export function InvoiceList() {
+  const { invoices, isLoading } = useInvoices();
+  if (isLoading) return <Spinner />;
+  return <DataTable columns={invoiceColumns} data={invoices} />;
+}
+```
+
+## Hooks
+- Extract reusable stateful logic into custom hooks (`useInvoices`, `useTenantTheme`).
+- Keep hooks in `hooks/` or colocated in `features/<name>/hooks/`.
+- Do not create a hook for one-off logic used in a single place.
+
+## State and data
+- API calls live in `lib/` or feature services — not scattered in components.
+- Prefer composition over prop drilling; use context only for truly global state (auth, tenant, theme).
+- No premature state management libraries — start with React state and context.
+
+## JSX conventions
+- Self-closing tags when empty (`<Input />`).
+- Destructure props in the function signature.
+- Early returns for loading/error states before the main render.
+- Event handlers: `handleSubmit`, `onClick` props for callback props from parent.
+
+## Imports
+- React hooks imported by name: `import { useState } from 'react'`.
+- Remove unused imports in every edit — do not leave them behind.

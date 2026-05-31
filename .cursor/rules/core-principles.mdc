@@ -1,0 +1,43 @@
+---
+description: Core coding standards — simplicity, no over-engineering, constant cleanup
+alwaysApply: true
+---
+
+# Core Principles
+
+## Simplicity first
+- Solve only the current task. No speculative abstractions unless explicitly requested.
+- Prefer the smallest correct change. Three similar lines beat a premature helper.
+- Match existing conventions in the file and project before introducing new patterns.
+
+## No over-coding
+- Do not add features, config layers, or infrastructure the task did not require.
+- Do not add error handling for impossible or extremely unlikely paths.
+- Do not add tests, docs, or comments unless requested or they explain non-obvious logic.
+
+## Remove unusable code constantly
+- Delete dead code, unused imports, commented-out blocks, and failed experiments in the same session.
+- Do not leave "temporary" code behind for a later cleanup.
+- If two functions do the same thing, keep one — extend existing code instead of duplicating.
+
+## Optimized, not complex
+- Clear names and straight-line logic over clever patterns.
+- Keep logic flat and readable — no nested ternaries, no deep callback chains, no clever one-liners.
+- Comments only for non-obvious business rules or deep technical details.
+- Self-explanatory code needs no comment.
+
+## Reusable components — use every time
+- Build UI once in `components/ui/`, then reuse it everywhere the same pattern appears.
+- Before writing new JSX, check if a shared component already exists — use or extend it.
+- If the same UI appears twice, extract a component instead of copying markup.
+- Do not rebuild buttons, inputs, tables, or layouts inline in feature files.
+
+## Logic and styling stay separate
+- Feature files handle data, state, and behavior — not visual styling.
+- All Tailwind classes and visual variants live in `components/ui/`.
+- Feature components compose shared UI components; they pass data and callbacks, not class strings.
+
+## Before writing
+- Read surrounding files first.
+- Reuse existing components, hooks, services, and utilities.
+- New files only when the responsibility clearly belongs elsewhere.

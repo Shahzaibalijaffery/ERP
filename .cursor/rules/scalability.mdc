@@ -1,0 +1,42 @@
+---
+description: Scalable architecture — multi-tenant, modular features, loose coupling
+alwaysApply: true
+---
+
+# Scalability
+
+Design for many tenants and many niches without rewriting the core.
+
+## Multi-tenant ready
+- Assume every record belongs to a tenant — design APIs and queries with `tenantId` from the start.
+- Never hardcode tenant-specific logic in shared core — use config packs and feature flags.
+- Shared UI and core modules stay niche-neutral; customization lives in config.
+
+## Modular features
+- Each domain is a self-contained module under `features/<name>/` with its own components, hooks, and `api.ts`.
+- Features talk through shared types and API client — not direct imports of another feature's internals.
+- Shared concepts (Party, Item, Transaction) live in `types/` — features extend, not duplicate.
+
+```
+features/sales/     → uses types/Party, types/Invoice
+features/inventory/ → uses types/Item — does not import sales/components/
+```
+
+## Extension points (niche packs)
+- **Terminology** — `config/terminology/<pack>.ts`
+- **Theme** — CSS variables + `tailwind.config.js` tokens
+- **Modules** — feature flags enable/disable menu items and routes
+- **Defaults** — seed data and dashboard widgets per pack in `config/packs/`
+
+Do not create parallel code paths per niche — extend via config.
+
+## Performance (practical, not premature)
+- Paginate lists — never load unbounded datasets into the UI.
+- Lazy-load routes and heavy feature modules when the app grows.
+- Avoid re-fetching on every render — cache in hooks with clear invalidation.
+- Do not add Redis, queues, or microservices until a concrete need exists.
+
+## Data and API growth
+- Stable resource names (`/parties`, `/items`, `/orders`) — version only when truly breaking.
+- List endpoints support `page`, `limit`, `sort`, `filter` from the start.
+- Keep DTOs/types in `types/` — single source of truth for frontend and API contracts.

@@ -1,0 +1,42 @@
+---
+description: Light and dark theme — separate token files, semantic colors, no inline theme logic in features
+alwaysApply: true
+---
+
+# Theming (Light & Dark)
+
+## Separate theme files
+- Light tokens live in `src/styles/themes/light.css` only.
+- Dark tokens live in `src/styles/themes/dark.css` only.
+- Do not mix light and dark values in the same file or component.
+- `index.css` maps tokens to Tailwind — it does not define theme colors directly.
+
+## How it works
+- Theme is applied via `data-theme="light"` or `data-theme="dark"` on `<html>`.
+- All colors use semantic tokens (`primary`, `surface`, `panel`, `foreground`, `muted`, `border`, `accent`).
+- Components use Tailwind token classes — never hardcoded light/dark colors.
+
+```tsx
+// ❌ BAD — hardcoded colors or theme branches in components
+<div className="bg-white dark:bg-slate-900">
+<div className={theme === 'dark' ? 'bg-black' : 'bg-white'}>
+
+// ✅ GOOD — semantic token, theme file handles the value
+<div className="bg-panel">
+```
+
+## Theme logic
+- Theme state in `hooks/useTheme.tsx` (`ThemeProvider`, `useTheme`).
+- Config constants in `config/theme.ts` (storage key, default).
+- Toggle UI in `components/ui/ThemeToggle.tsx` only.
+- Feature files do not read or set theme — they compose UI that already uses tokens.
+
+## Adding a new token
+1. Add `--theme-<name>` to **both** `light.css` and `dark.css`.
+2. Register in `index.css` `@theme` block.
+3. Use the semantic Tailwind class in `components/ui/`.
+
+## Avoid
+- Tailwind `dark:` variant for theme switching — use separate theme files instead.
+- `bg-white`, `bg-black`, `text-gray-*` in components — use `bg-panel`, `text-foreground`, etc.
+- Theme-specific styling inside feature modules.

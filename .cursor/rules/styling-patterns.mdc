@@ -1,0 +1,84 @@
+---
+description: Tailwind CSS styling, theming, and UI consistency for niche-ready ERP
+alwaysApply: true
+---
+
+# Tailwind Styling
+
+Stack: **Vite + React + TypeScript + Tailwind CSS + React Router**. Styling lives in `components/ui/` — feature files do not contain Tailwind classes.
+
+## Separation of concerns
+- **`components/ui/`** — all Tailwind classes, variants, and visual styling.
+- **`features/`** — compose shared components; pass data, labels, and callbacks only.
+- Feature files should have zero or minimal `className` — only layout wrappers when unavoidable.
+
+```tsx
+// ❌ BAD — styling in feature file
+export function SalesPage() {
+  return (
+    <div className="flex flex-col gap-6 p-8 bg-surface rounded-xl shadow-sm">
+      <h1 className="text-2xl font-semibold text-foreground">Sales</h1>
+      ...
+    </div>
+  );
+}
+
+// ✅ GOOD — styling inside shared layout, feature composes it
+export function SalesPage() {
+  return (
+    <PageLayout title={t('sales.title')}>
+      <SalesTable data={sales} />
+    </PageLayout>
+  );
+}
+```
+
+## Design tokens
+- Light theme tokens: `src/styles/themes/light.css`
+- Dark theme tokens: `src/styles/themes/dark.css`
+- Tailwind mapping: `index.css` `@theme` block — maps to CSS variables
+- Use semantic token names (`primary`, `surface`, `panel`, `foreground`, `muted`, `border`, `accent`) — not raw palette names in components
+- See `theming.mdc` for light/dark mode rules
+
+```tsx
+// ❌ BAD — arbitrary values and inline styles
+<button className="bg-[#3b82f6] p-[13px]" style={{ marginTop: 8 }}>
+
+// ✅ GOOD — theme tokens via Tailwind
+<button className="bg-primary mt-2 px-4 py-2 rounded-md">
+```
+
+## Class composition
+- Use `cn()` (clsx + tailwind-merge) from `lib/utils` to merge conditional classes safely.
+- Keep `className` readable — extract repeated combinations into shared components, not long duplicated strings.
+
+```tsx
+// ❌ BAD — duplicated 20-class strings across files
+// ✅ GOOD — shared <Button variant="primary" />
+```
+
+## White-label ready
+- Tenant theme (primary color, logo, app name) comes from config/context — applied via CSS variables or root class.
+- Core UI components stay niche-neutral; niche flavor comes from config and terminology packs.
+
+## Terminology from config
+```tsx
+// ❌ BAD
+<h1>Patients</h1>
+
+// ✅ GOOD
+<h1>{t('party.plural')}</h1>
+```
+
+## Tailwind rules
+- Define variants (`primary`, `ghost`, `danger`) inside UI components — not in feature files.
+- Use `cn()` inside `components/ui/` for conditional classes. Feature files never call `cn()`.
+- Use responsive prefixes (`sm:`, `md:`) consistently; mobile-first.
+- Prefer Tailwind utilities over custom CSS. Use `@apply` sparingly — only for global base styles in `index.css`.
+- Do not mix Tailwind with CSS modules, styled-components, or inline styles.
+
+## Avoid
+- Tailwind class strings in `features/` — move them to a shared component.
+- Arbitrary values (`w-[347px]`, `text-[#abc]`) — add a token in `tailwind.config.js` instead.
+- Copy-paste class strings anywhere — one component, one source of styling.
+- Niche-specific colors or fonts hardcoded in core UI components.

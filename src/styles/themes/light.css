@@ -1,0 +1,10 @@
+[data-theme='light'] {
+  --theme-primary: #2563eb;
+  --theme-primary-foreground: #ffffff;
+  --theme-surface: #f1f5f9;
+  --theme-panel: #ffffff;
+  --theme-foreground: #0f172a;
+  --theme-muted: #64748b;
+  --theme-border: #e2e8f0;
+  --theme-accent: #e2e8f0;
+}

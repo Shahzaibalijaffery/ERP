@@ -1,0 +1,29 @@
+---
+description: Change discipline, commits, and quality checks before finishing work
+alwaysApply: true
+---
+
+# Change Discipline & Quality
+
+## Before marking work complete
+- Remove debug logs, commented code, unused imports, and temporary files.
+- Verify the change works for the requested scope — not just "compiles".
+- No unrelated refactors mixed into a bug fix or feature task.
+
+## Commits (when user asks)
+- One logical change per commit — focused message describing why, not just what.
+- Never commit secrets (`.env`, keys, credentials).
+
+## Consistency across the codebase
+- New code matches patterns in the nearest similar file — same hook shape, same API style, same component props.
+- Adding a pattern (e.g. new list page): copy the structure from an existing list page, not invent a new one.
+
+## Security basics
+- Auth checks on protected routes and API calls — do not trust client-only guards.
+- Tenant isolation: every query scoped to current tenant — no cross-tenant data leaks.
+- Sanitize user input on the server; escape or use safe rendering on the client.
+
+## When stuck
+- Do not add complexity to mask the problem — simplify and fix the root cause.
+- Failed approach: revert first (see `rollback-on-pivot`), then try a cleaner solution.
+- Do not leave multiple competing implementations in the codebase.

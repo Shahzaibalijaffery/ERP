@@ -1,0 +1,39 @@
+---
+description: API client, data fetching, and error handling patterns
+alwaysApply: true
+---
+
+# API & Data Patterns
+
+## Single API layer
+- All HTTP calls go through `lib/apiClient.ts` or `features/<name>/api.ts` — never raw `fetch` in components.
+- One function per endpoint (`getInvoices`, `createParty`) — typed request and response.
+
+```tsx
+// ❌ BAD — in a component
+useEffect(() => { fetch('/api/invoices').then(r => r.json()).then(setData) }, []);
+
+// ✅ GOOD — in features/sales/api.ts
+export async function getInvoices(params: ListParams): Promise<Paginated<Invoice>> {
+  return apiClient.get('/invoices', { params });
+}
+```
+
+## Hooks for data
+- Components consume hooks (`useInvoices`, `useParty`) — hooks call the API layer.
+- Hook returns `{ data, isLoading, error, refetch }` — consistent shape across features.
+- Loading and error UI via shared components (`Spinner`, `ErrorState`) — not ad-hoc divs per page.
+
+## Error handling
+- API layer throws or returns typed errors — components/hooks decide how to display them.
+- User-facing messages: clear and actionable ("Could not save invoice. Try again.").
+- Do not swallow errors silently. Do not `console.log` and continue.
+
+## Lists and forms
+- Lists: pagination, sort, and filter params passed to API — not client-side filter of huge arrays.
+- Forms: validate before submit; typed form state; reuse shared `Form`, `Input`, `Select` from `components/ui/`.
+- Optimistic updates only when rollback is simple — otherwise wait for server confirmation.
+
+## Caching and refetch
+- After create/update/delete: invalidate or refetch affected list — do not leave stale UI.
+- Do not introduce React Query / SWR until the project uses it consistently — match existing pattern.

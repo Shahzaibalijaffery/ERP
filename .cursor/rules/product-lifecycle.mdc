@@ -1,0 +1,35 @@
+---
+description: Product phases, scope control, and feature delivery for the ERP
+alwaysApply: true
+---
+
+# Product Lifecycle
+
+Generic ERP that adapts to any niche — ship in phases, not all at once.
+
+## Build order
+1. **Core first** — auth, tenants, parties, catalog, basic sales/invoicing.
+2. **One niche pack** — polish one vertical end-to-end before adding more.
+3. **Pack framework** — terminology, theme, menus, seed data as config — not hardcoded forks.
+4. **Expand** — new niches via packs, not duplicate codebases.
+
+## Scope control
+- Implement only what the current phase requires. Do not scaffold future phases.
+- If a feature is "later", do not add empty stubs, TODO modules, or unused routes.
+- Ask: "Does this work for the current milestone?" — if no, defer it.
+
+## Feature flags and config
+- Optional or niche-specific features gated via `config/featureFlags` — not `if (niche === 'retail')` scattered in code.
+- Terminology, theme, and enabled modules come from tenant/niche config — not hardcoded strings or branches.
+- New niche = new config pack, not a fork of the app.
+
+## Deprecation and change
+- Removing a feature: delete the code, routes, types, and config — do not comment out or leave dead paths.
+- Changing behavior: update all usages in the same change — no half-migrated states left behind.
+- Breaking API or data shape changes: update types and all consumers together.
+
+## Definition of done (per task)
+- Works for the requested scope.
+- Uses shared components and existing patterns.
+- No dead code, unused exports, or placeholder UI left behind.
+- Config-driven where niche or tenant behavior differs.

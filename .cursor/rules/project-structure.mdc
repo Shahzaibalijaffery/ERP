@@ -1,0 +1,53 @@
+---
+description: File and folder organization for the React + Tailwind ERP
+alwaysApply: true
+---
+
+# Project Structure
+
+Stack: **Vite + React + TypeScript + Tailwind CSS + React Router**.
+
+## Directory layout
+
+```
+src/
+  app/                     # route definitions and page components
+  components/
+    ui/                    # generic reusable UI (Button, Input, Table, PageLayout)
+  features/                # feature modules (sales, inventory, parties, …)
+    <name>/
+      components/          # feature-specific components
+      hooks/               # feature-specific hooks
+      api.ts               # feature API calls
+  hooks/                   # shared hooks
+  lib/                     # utilities (cn, apiClient, formatters)
+  types/
+  config/                  # terminology packs, theme tokens, feature flags
+  index.css                # Tailwind directives + global base styles
+  main.tsx                 # app entry — mounts router
+tailwind.config.js
+vite.config.ts
+```
+
+## Routing
+- Use **React Router** — route definitions in `src/app/routes.tsx`, pages in `src/app/pages/`.
+- Lazy-load feature routes when the app grows — not required for the first pages.
+- Protected routes wrapped in a shared layout/auth guard — not inline checks per page.
+
+## Placement rules
+- Feature code lives under `features/<name>/` — not scattered at project root.
+- **`components/ui/`** — all visual styling (Tailwind classes) and reusable UI. No business logic or API calls.
+- **`features/`** — logic, data, and composition only. Compose shared UI; do not style inline.
+- Config (labels, themes, flags) in `config/` — not hardcoded in components.
+- API and data access in `lib/` or `features/<name>/api.ts` — not in UI components.
+- Tailwind config and theme tokens in `src/styles/themes/` + CSS variables in `index.css`.
+
+## Naming
+- Components: PascalCase files (`InvoiceTable.tsx`).
+- Hooks: camelCase with `use` prefix (`useInvoices.ts`).
+- Utilities: camelCase (`formatCurrency.ts`).
+- Feature folders: lowercase (`sales`, `inventory`).
+
+## When adding files
+- Prefer extending an existing module over creating a parallel one.
+- New folder only when a feature or layer is clearly distinct.

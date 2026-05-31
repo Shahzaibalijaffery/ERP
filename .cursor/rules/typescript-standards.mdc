@@ -1,0 +1,48 @@
+---
+description: TypeScript typing conventions for maintainable ERP code
+alwaysApply: true
+---
+
+# TypeScript Standards
+
+## Types
+- Shared domain types in `types/` (`Party`, `Item`, `Invoice`, `Tenant`).
+- Component props: colocated interface (`ButtonProps`) above the component.
+- Prefer `interface` for object shapes; `type` for unions and utilities.
+- No `any` — use `unknown` and narrow, or define the correct type.
+
+```tsx
+// ❌ BAD
+function save(data: any) { ... }
+
+// ✅ GOOD
+function save(data: CreateInvoiceInput) { ... }
+```
+
+## Enums and constants
+- Use `as const` objects or string union types — avoid numeric enums.
+
+```tsx
+// ✅ GOOD
+export const ORDER_STATUS = {
+  draft: 'draft',
+  confirmed: 'confirmed',
+  shipped: 'shipped',
+} as const;
+
+export type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
+```
+
+## Functions
+- Explicit return types on exported functions and API helpers.
+- Infer return types on small local helpers when obvious.
+- Async functions return `Promise<T>` — handle errors at the call site or in the API layer.
+
+## Imports and exports
+- Named exports for components and utilities — consistent with the project.
+- Barrel files (`index.ts`) only when they reduce noise — do not re-export everything blindly.
+- Remove unused types and imports on every edit.
+
+## Null safety
+- Use optional chaining and nullish coalescing — avoid non-null assertions (`!`) unless truly safe.
+- API responses: validate or type at the boundary in `lib/` or `features/<name>/api.ts`.

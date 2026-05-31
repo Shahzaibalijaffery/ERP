@@ -1,0 +1,32 @@
+---
+description: Revert failed fix attempts before applying a new approach
+alwaysApply: true
+---
+
+# Rollback on Pivot
+
+When a task did not fix the issue and the user sends a new instruction:
+
+1. **Assess** — Identify changes from the last attempt that did not help or made things worse.
+2. **Revert first** — Remove or undo those changes before starting the new approach.
+3. **Then implement** — Apply the new fix on a clean base.
+4. **State briefly** — Note what was reverted and what is being tried instead.
+
+Do not stack failed fixes on top of each other.
+
+## Keep previous changes only when
+- The partial fix is still correct and needed.
+- The change is unrelated shared refactor the user wants kept.
+- The user explicitly says to keep previous changes.
+
+## Examples
+
+```
+❌ BAD:  Attempt 1 adds wrapper → fails → Attempt 2 adds another wrapper on top
+✅ GOOD: Attempt 1 adds wrapper → fails → remove wrapper → Attempt 2 tries direct fix
+```
+
+```
+❌ BAD: Leave unused imports, debug logs, and commented code from a failed attempt
+✅ GOOD: Clean up all artifacts from the failed attempt, then implement the new one
+```

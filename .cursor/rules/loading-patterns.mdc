@@ -1,0 +1,40 @@
+---
+description: Loading states for pages, tables, buttons, and content blocks
+alwaysApply: true
+---
+
+# Loading Patterns
+
+All loading UI lives in `components/ui/`. Feature files pass `isLoading` or `loading` props — they do not build custom spinners.
+
+## Components
+
+| Component | Use for |
+|-----------|---------|
+| `Spinner` | Base spinner — used inside other loaders, rarely alone in features |
+| `PageLoader` | Full page or route while data loads |
+| `ContentLoader` | Card, section, or block content |
+| `TableLoader` | Data table skeleton — used inside `DataTable` |
+| `Button` `loading` prop | Form submit or async actions |
+
+## Rules
+
+```tsx
+// ❌ BAD — custom spinner in a feature
+if (isLoading) return <div className="animate-spin ..." />
+
+// ✅ GOOD — shared loader
+if (isLoading) return <PageLoader />
+
+// ✅ GOOD — DataTable handles table loading
+<DataTable isLoading={isLoading} columns={columns} data={rows} ... />
+
+// ✅ GOOD — button loading
+<Button loading={isSubmitting} loadingText={t('parties.form.saving')}>
+  {t('parties.form.submit')}
+</Button>
+```
+
+- Every async view must show a loading state — never a blank screen.
+- Do not duplicate loading markup — use the shared components above.
+- Hooks return `isLoading` — components decide which loader to show.
